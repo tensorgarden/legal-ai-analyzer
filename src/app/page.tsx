@@ -81,6 +81,15 @@ const legalAuthoritySourceTextLabel = (check: (typeof complianceChecks)[number])
     ?.find((anchor) => anchor.referenceType === "statute" || anchor.referenceType === "case-law")
     ?.citationVerification?.sourceTextStatus.replaceAll("-", " ");
 
+const legalAuthorityHumanVerificationLabel = (check: (typeof complianceChecks)[number]) => {
+  const verification = check.evidenceAnchors?.find(
+    (anchor) => anchor.referenceType === "statute" || anchor.referenceType === "case-law",
+  )?.citationVerification;
+
+  if (!verification) return undefined;
+  return `${verification.humanVerificationMode.replaceAll("-", " ")} · ${verification.humanVerificationScope.replaceAll("-", " ")}`;
+};
+
 export default function DashboardPage() {
   return (
     <div className="space-y-8">
@@ -508,6 +517,11 @@ export default function DashboardPage() {
                           {legalAuthoritySourceTextLabel(cc) && (
                             <span className="font-medium text-gray-500">
                               Source text: {legalAuthoritySourceTextLabel(cc)}
+                            </span>
+                          )}
+                          {legalAuthorityHumanVerificationLabel(cc) && (
+                            <span className="font-medium text-gray-500">
+                              Human verification: {legalAuthorityHumanVerificationLabel(cc)}
                             </span>
                           )}
                         </div>

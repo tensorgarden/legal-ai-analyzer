@@ -177,6 +177,42 @@ describe("evidence verification", () => {
     });
   });
 
+  it("records human verification mode and scope for every legal authority", () => {
+    const legalAuthorities = anchors.filter(
+      (anchor) => anchor.referenceType === "statute" || anchor.referenceType === "case-law",
+    );
+    const validModes = ["attorney-read-source", "paralegal-at-counsel-direction"];
+    const validScopes = ["citation-and-pinpoint", "citation-pinpoint-and-quotation"];
+
+    expect(legalAuthorities.length).toBeGreaterThan(0);
+    legalAuthorities.forEach((anchor) => {
+      const verification = anchor.citationVerification;
+
+      expect(validModes).toContain(verification?.humanVerificationMode);
+      expect(validScopes).toContain(verification?.humanVerificationScope);
+      expect(verification?.humanVerificationMode).not.toMatch(/automated|software|model/i);
+      expect(verification?.humanVerificationScope).toMatch(/citation|pinpoint/i);
+    });
+
+    expect(
+      legalAuthorities.some(
+        (anchor) => anchor.citationVerification?.humanVerificationMode === "paralegal-at-counsel-direction",
+      ),
+    ).toBe(true);
+  });
+
+  it("requires human quotation review when source text is mismatched", () => {
+    const mismatchedAuthorities = anchors.filter(
+      (anchor) => anchor.citationVerification?.sourceTextStatus === "source-mismatch",
+    );
+
+    expect(mismatchedAuthorities.length).toBeGreaterThan(0);
+    mismatchedAuthorities.forEach((anchor) => {
+      expect(anchor.citationVerification?.humanVerificationMode).toBe("attorney-read-source");
+      expect(anchor.citationVerification?.humanVerificationScope).toBe("citation-pinpoint-and-quotation");
+    });
+  });
+
   it("checks citation existence, claim alignment, and authority strength before reliance", () => {
     const legalAuthorities = anchors.filter(
       (anchor) => anchor.referenceType === "statute" || anchor.referenceType === "case-law",

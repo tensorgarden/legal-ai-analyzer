@@ -43,12 +43,22 @@ export type SourceTextVerificationStatus =
   | "paraphrase-verified"
   | "source-mismatch";
 
+export type HumanVerificationMode =
+  | "attorney-read-source"
+  | "paralegal-at-counsel-direction";
+
+export type HumanVerificationScope =
+  | "citation-and-pinpoint"
+  | "citation-pinpoint-and-quotation";
+
 export interface CitationVerification {
   exists: boolean;
   alignment: CitationAlignment;
   authorityStrength: AuthorityStrength;
   sourceTextStatus: SourceTextVerificationStatus;
   sourceTextNote: string;
+  humanVerificationMode: HumanVerificationMode;
+  humanVerificationScope: HumanVerificationScope;
   treatmentStatus: AuthorityTreatmentStatus;
   treatmentSource: string;
   jurisdiction: string;
