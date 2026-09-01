@@ -22,6 +22,7 @@ import type {
   ComplianceCheck,
   ReviewTimelineEvent,
   ClauseConflictCheck,
+  FilingReadinessReview,
 } from "@/types";
 
 describe("contracts data", () => {
@@ -448,6 +449,32 @@ describe("external-use filing readiness", () => {
     affectedFilingReviews.forEach((review) => {
       expect(review.status).toBe("blocked");
       expect(review.reviewNote).toMatch(/blocked|must replace|re-evaluate/i);
+    });
+  });
+
+  it("requires every release prerequisite instead of trusting ready status alone", () => {
+    const readyBaseline = filingReadinessReviews.find(
+      (review) => review.status === "ready" && review.filingCandorStatus === "not-triggered",
+    );
+
+    expect(readyBaseline).toBeDefined();
+    if (!readyBaseline) return;
+
+    const blockedVariants: FilingReadinessReview[] = [
+      { ...readyBaseline, citationsVerified: false },
+      { ...readyBaseline, sourceTextVerified: false },
+      { ...readyBaseline, independentLegalJudgmentConfirmed: false },
+      {
+        ...readyBaseline,
+        courtAIDisclosureStatus: "pending-local-rule-check",
+        courtAIDisclosureCheckedAt: null,
+      },
+      { ...readyBaseline, reviewedBy: null, reviewedAt: null },
+    ];
+
+    expect(canReleaseFiling(readyBaseline)).toBe(true);
+    blockedVariants.forEach((review) => {
+      expect(canReleaseFiling(review)).toBe(false);
     });
   });
 });

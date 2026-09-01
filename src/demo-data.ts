@@ -640,10 +640,33 @@ export const filingReadinessReviews: FilingReadinessReview[] = [
   },
 ];
 
-export const canReleaseFiling = (review: FilingReadinessReview) =>
-  review.status === "ready" &&
-  review.filingCandorStatus !== "correction-required" &&
-  (review.filingCandorStatus !== "correction-disclosed" || review.filingErrorSourceDisclosed);
+export const canReleaseFiling = (review: FilingReadinessReview) => {
+  const hasHumanReview =
+    (review.reviewedBy?.trim().length ?? 0) > 2 &&
+    !Number.isNaN(Date.parse(review.reviewedAt ?? ""));
+  const hasCourtDisclosureReview =
+    review.courtAIDisclosureStatus !== "pending-local-rule-check" &&
+    review.courtAIDisclosureSource.trim().length > 20 &&
+    !Number.isNaN(Date.parse(review.courtAIDisclosureCheckedAt ?? ""));
+  const correctionCleared =
+    review.filingCandorStatus === "not-triggered" ||
+    (review.filingCandorStatus === "correction-disclosed" &&
+      review.filingErrorSource !== null &&
+      !Number.isNaN(Date.parse(review.filingErrorDiscoveredAt ?? "")) &&
+      !Number.isNaN(Date.parse(review.courtAndOpposingCounselAlertedAt ?? "")) &&
+      review.filingErrorSourceDisclosed);
+
+  return (
+    review.status === "ready" &&
+    review.targetCourt.trim().length > 20 &&
+    review.citationsVerified &&
+    review.sourceTextVerified &&
+    review.independentLegalJudgmentConfirmed &&
+    hasCourtDisclosureReview &&
+    hasHumanReview &&
+    correctionCleared
+  );
+};
 
 // ─── Privilege and AI Data-Handling Reviews ───────────────────────────────────────
 
