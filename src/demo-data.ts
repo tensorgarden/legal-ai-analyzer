@@ -557,6 +557,7 @@ export const filingReadinessReviews: FilingReadinessReview[] = [
     targetCourt: "U.S. District Court for the Eastern District of Texas, Tyler Division",
     courtAIDisclosureStatus: "required-complete",
     courtAIDisclosureSource: "E.D. Tex. Local Rule AT-3(m) and the assigned judge's April 9, 2025 standing order; the signed AI-use certificate records the tool, use, and human verification.",
+    courtAIDisclosureEvidence: "Signed Certificate of Generative Artificial Intelligence Usage is attached to the filing packet; it names the tool and use, and records counsel's verification of factual, procedural, citation, and authority accuracy.",
     courtAIDisclosureCheckedAt: "2026-06-10T16:15:00Z",
     status: "ready",
     citationsVerified: true,
@@ -579,6 +580,7 @@ export const filingReadinessReviews: FilingReadinessReview[] = [
     targetCourt: "U.S. District Court, venue and assigned judge pending",
     courtAIDisclosureStatus: "pending-local-rule-check",
     courtAIDisclosureSource: "Venue and assigned-judge requirements remain unconfirmed; local rules and standing orders must be checked before the AI-assisted filing can be released.",
+    courtAIDisclosureEvidence: null,
     courtAIDisclosureCheckedAt: null,
     status: "blocked",
     citationsVerified: true,
@@ -601,6 +603,7 @@ export const filingReadinessReviews: FilingReadinessReview[] = [
     targetCourt: "U.S. Court of Appeals for the Ninth Circuit",
     courtAIDisclosureStatus: "required-complete",
     courtAIDisclosureSource: "Ninth Circuit Rule 32-1 filing guidance and the June 3, 2026 Lnu v. Blanche order support an AI-use certification with personal review of cited authorities and transparent correction of discovered errors.",
+    courtAIDisclosureEvidence: "Signed AI certification is attached to the filing packet; it names the tool and confirms the filer personally reviewed factual assertions, citations, and legal authority after the correction.",
     courtAIDisclosureCheckedAt: "2026-06-10T17:00:00Z",
     status: "ready",
     citationsVerified: true,
@@ -623,6 +626,7 @@ export const filingReadinessReviews: FilingReadinessReview[] = [
     targetCourt: "U.S. Court of Appeals for the Ninth Circuit",
     courtAIDisclosureStatus: "required-complete",
     courtAIDisclosureSource: "Ninth Circuit Rule 32-1 filing guidance and the June 3, 2026 Lnu v. Blanche order support an AI-use certification with personal review of cited authorities and transparent correction of discovered errors.",
+    courtAIDisclosureEvidence: "The required AI certification is referenced in the filing packet, but counsel must complete the source and correction review record and verify the replacement before any further external reliance.",
     courtAIDisclosureCheckedAt: "2026-06-10T17:05:00Z",
     status: "counsel-review",
     citationsVerified: false,
@@ -647,6 +651,7 @@ export const canReleaseFiling = (review: FilingReadinessReview) => {
   const hasCourtDisclosureReview =
     review.courtAIDisclosureStatus !== "pending-local-rule-check" &&
     review.courtAIDisclosureSource.trim().length > 20 &&
+    (review.courtAIDisclosureEvidence?.trim().length ?? 0) > 40 &&
     !Number.isNaN(Date.parse(review.courtAIDisclosureCheckedAt ?? ""));
   const correctionCleared =
     review.filingCandorStatus === "not-triggered" ||

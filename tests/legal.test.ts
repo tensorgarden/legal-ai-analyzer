@@ -422,6 +422,28 @@ describe("external-use filing readiness", () => {
     });
   });
 
+  it("requires evidence for completed court AI disclosure checks", () => {
+    const courtFilings = filingReadinessReviews.filter((review) => review.intendedUse === "court-filing");
+    const completedChecks = courtFilings.filter(
+      (review) => review.courtAIDisclosureStatus === "required-complete",
+    );
+    const pendingChecks = courtFilings.filter(
+      (review) => review.courtAIDisclosureStatus === "pending-local-rule-check",
+    );
+
+    expect(completedChecks.length).toBeGreaterThan(0);
+    expect(pendingChecks.length).toBeGreaterThan(0);
+    completedChecks.forEach((review) => {
+      const evidence = review.courtAIDisclosureEvidence ?? "";
+      expect(evidence.trim().length).toBeGreaterThan(40);
+      expect(evidence).toMatch(/certificate|certification/i);
+      expect(evidence).toMatch(/tool|use|review|verif/i);
+    });
+    pendingChecks.forEach((review) => {
+      expect(review.courtAIDisclosureEvidence).toBeNull();
+    });
+  });
+
   it("blocks filing use when cited authority has unresolved verification risks", () => {
     const unresolvedContractIds = new Set(
       complianceChecks
@@ -469,6 +491,7 @@ describe("external-use filing readiness", () => {
         courtAIDisclosureStatus: "pending-local-rule-check",
         courtAIDisclosureCheckedAt: null,
       },
+      { ...readyBaseline, courtAIDisclosureEvidence: null },
       { ...readyBaseline, reviewedBy: null, reviewedAt: null },
     ];
 

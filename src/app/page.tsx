@@ -341,6 +341,17 @@ export default function DashboardPage() {
                         : "Court AI rule check open"}
                   </span>
                 </div>
+                <p
+                  className={
+                    review.courtAIDisclosureEvidence
+                      ? "mt-2 text-xs text-gray-500"
+                      : "mt-2 text-xs font-medium text-red-700"
+                  }
+                >
+                  Disclosure evidence:{" "}
+                  {review.courtAIDisclosureEvidence ??
+                    "No disclosure evidence recorded until the local-rule check is complete."}
+                </p>
                 <div className="mt-3 rounded-lg border border-gray-100 bg-gray-50/60 p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">Post-filing candor</span>

@@ -166,6 +166,7 @@ export interface FilingReadinessReview {
   intendedUse: "court-filing" | "client-advice";
   targetCourt: string;
   courtAIDisclosureStatus: CourtAIDisclosureStatus;
+  courtAIDisclosureEvidence: string | null;
   courtAIDisclosureSource: string;
   courtAIDisclosureCheckedAt: string | null;
   status: FilingReadinessStatus;
