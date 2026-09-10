@@ -54,6 +54,11 @@ const legalAuthorityStatus = (check: (typeof complianceChecks)[number]) =>
     (anchor) => anchor.referenceType === "statute" || anchor.referenceType === "case-law",
   )?.citationVerification?.treatmentStatus;
 
+const legalAuthorityTreatmentSourceLabel = (check: (typeof complianceChecks)[number]) =>
+  check.evidenceAnchors?.find(
+    (anchor) => anchor.referenceType === "statute" || anchor.referenceType === "case-law",
+  )?.citationVerification?.treatmentSource;
+
 const legalAuthorityForumLabel = (check: (typeof complianceChecks)[number]) => {
   const verification = check.evidenceAnchors?.find(
     (anchor) => anchor.referenceType === "statute" || anchor.referenceType === "case-law",
@@ -513,6 +518,11 @@ export default function DashboardPage() {
                           {legalAuthorityStatus(cc) && (
                             <span className="font-medium capitalize text-gray-500">
                               Authority: {legalAuthorityStatus(cc)?.replaceAll("-", " ")}
+                            </span>
+                          )}
+                          {legalAuthorityTreatmentSourceLabel(cc) && (
+                            <span className="font-medium text-gray-500">
+                              Treatment source: {legalAuthorityTreatmentSourceLabel(cc)}
                             </span>
                           )}
                           {legalAuthorityForumLabel(cc) && (
