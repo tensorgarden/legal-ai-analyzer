@@ -13,6 +13,7 @@ import {
   playbookChecks,
   draftingIntegrityChecks,
   clauseConflictChecks,
+  contractObligations,
   canReleaseFiling,
 } from "@/demo-data";
 import type {
@@ -1088,6 +1089,74 @@ describe("clause conflict checks", () => {
     expect(highSeverity.length).toBeGreaterThan(0);
     highSeverity.forEach((check) => {
       expect(check.status).not.toBe("resolved");
+    });
+  });
+});
+
+describe("contract obligation calendar", () => {
+  it("tracks actionable dates against known contracts", () => {
+    const knownContractIds = new Set(contracts.map((contract) => contract.id));
+    const obligationIds = new Set(contractObligations.map((obligation) => obligation.id));
+    const validTypes = ["renewal-notice", "price-change-notice", "expiration", "option-deadline"];
+    const validStatuses = ["due-soon", "open", "completed", "overdue"];
+
+    expect(contractObligations.length).toBeGreaterThanOrEqual(3);
+    expect(obligationIds.size).toBe(contractObligations.length);
+    contractObligations.forEach((obligation) => {
+      const contract = contracts.find((item) => item.id === obligation.contractId);
+
+      expect(knownContractIds.has(obligation.contractId)).toBe(true);
+      expect(contract).toBeDefined();
+      expect(validTypes).toContain(obligation.type);
+      expect(validStatuses).toContain(obligation.status);
+      expect(obligation.description.trim().length).toBeGreaterThan(60);
+      expect(obligation.owner.trim().length).toBeGreaterThan(2);
+      expect(obligation.owner).not.toMatch(/legal ai|model|automation/i);
+      expect(Date.parse(obligation.dueAt)).not.toBeNaN();
+      expect(Date.parse(obligation.triggerAt)).not.toBeNaN();
+      expect(Date.parse(obligation.dueAt)).toBeGreaterThan(Date.parse(contract?.uploadedAt ?? ""));
+    });
+  });
+
+  it("makes notice windows auditable instead of storing only a deadline", () => {
+    const noticeObligations = contractObligations.filter(
+      (obligation) => obligation.type === "renewal-notice" || obligation.type === "price-change-notice",
+    );
+
+    expect(noticeObligations.length).toBeGreaterThan(0);
+    noticeObligations.forEach((obligation) => {
+      const windowDays =
+        (Date.parse(obligation.triggerAt) - Date.parse(obligation.dueAt)) / (24 * 60 * 60 * 1000);
+
+      expect(obligation.noticePeriodDays).toBeGreaterThan(0);
+      expect(windowDays).toBe(obligation.noticePeriodDays);
+      expect(obligation.evidenceAnchors.length).toBeGreaterThanOrEqual(1);
+      obligation.evidenceAnchors.forEach((anchor) => {
+        expect(anchor.referenceType).toBe("contract-section");
+        expect(anchor.verificationMethod).toBe("contract-text-match");
+        expect(anchor.sourceLocator?.trim().length).toBeGreaterThan(0);
+        expect(anchor.supportingExcerpt?.trim().length).toBeGreaterThan(60);
+        expect(anchor.verifiedBy?.trim().length).toBeGreaterThan(2);
+        expect(anchor.verifiedBy).not.toMatch(/legal ai|model|automation/i);
+        expect(Date.parse(anchor.verifiedAt)).not.toBeNaN();
+      });
+    });
+  });
+
+  it("keeps a completed obligation distinct from unresolved renewal risk", () => {
+    const completed = contractObligations.filter((obligation) => obligation.status === "completed");
+    const unresolved = contractObligations.filter((obligation) => obligation.status !== "completed");
+
+    expect(completed.length).toBeGreaterThan(0);
+    expect(unresolved.length).toBeGreaterThan(0);
+    completed.forEach((obligation) => {
+      expect(obligation.completedAt).not.toBeNull();
+      expect(Date.parse(obligation.completedAt ?? "")).not.toBeNaN();
+      expect(obligation.completedBy?.trim().length).toBeGreaterThan(2);
+    });
+    unresolved.forEach((obligation) => {
+      expect(obligation.completedAt).toBeNull();
+      expect(obligation.completedBy).toBeNull();
     });
   });
 });

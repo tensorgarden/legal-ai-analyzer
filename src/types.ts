@@ -312,6 +312,29 @@ export interface ClauseConflictCheck {
   detectedBy: string;
 }
 
+export type ContractObligationType =
+  | "renewal-notice"
+  | "price-change-notice"
+  | "expiration"
+  | "option-deadline";
+
+export type ContractObligationStatus = "due-soon" | "open" | "completed" | "overdue";
+
+export interface ContractObligation {
+  id: string;
+  contractId: string;
+  type: ContractObligationType;
+  description: string;
+  triggerAt: string;
+  dueAt: string;
+  noticePeriodDays: number | null;
+  status: ContractObligationStatus;
+  owner: string;
+  evidenceAnchors: EvidenceAnchor[];
+  completedBy: string | null;
+  completedAt: string | null;
+}
+
 export interface ReviewTimelineEvent {
   id: string;
   contractId: string;

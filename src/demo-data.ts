@@ -11,6 +11,7 @@ import type {
   PlaybookCheck,
   DraftingIntegrityCheck,
   ClauseConflictCheck,
+  ContractObligation,
 } from "@/types";
 
 // ─── 8 Contracts ─────────────────────────────────────────────────────────────────
@@ -1448,6 +1449,111 @@ export const clauseConflictChecks: ClauseConflictCheck[] = [
     resolvedAt: null,
     detectedAt: "2026-06-02T15:30:00Z",
     detectedBy: "Maya Gupta",
+  },
+];
+
+// ─── Critical Dates and Contract Obligations ────────────────────────────────────
+
+export const contractObligations: ContractObligation[] = [
+  {
+    id: "obl-001",
+    contractId: "ctr-005",
+    type: "renewal-notice",
+    description: "Give the licensee a documented decision window before the one-year auto-renewal locks in another term.",
+    triggerAt: "2026-07-05T00:00:00Z",
+    dueAt: "2026-06-20T00:00:00Z",
+    noticePeriodDays: 15,
+    status: "due-soon",
+    owner: "David Park",
+    evidenceAnchors: [
+      {
+        label: "Auto-renewal and notice window",
+        source: "ctr-005 §4 Auto-Renewal",
+        referenceType: "contract-section",
+        verifiedAt: "2026-06-10T12:20:00Z",
+        verificationMethod: "contract-text-match",
+        verifiedBy: "David Park",
+        sourceLocator: "License Agreement §4, p. 6",
+        supportingExcerpt: "This Agreement renews automatically for successive one-year terms, and the licensee must receive enough advance notice to decide whether to opt out before the next term begins.",
+      },
+    ],
+    completedBy: null,
+    completedAt: null,
+  },
+  {
+    id: "obl-002",
+    contractId: "ctr-005",
+    type: "price-change-notice",
+    description: "Review the proposed renewal price change before the short fifteen-day notice period expires and budget approval is lost.",
+    triggerAt: "2026-07-05T00:00:00Z",
+    dueAt: "2026-06-20T00:00:00Z",
+    noticePeriodDays: 15,
+    status: "due-soon",
+    owner: "David Park",
+    evidenceAnchors: [
+      {
+        label: "Renewal price-change notice",
+        source: "ctr-005 §4 Pricing",
+        referenceType: "contract-section",
+        verifiedAt: "2026-06-10T12:25:00Z",
+        verificationMethod: "contract-text-match",
+        verifiedBy: "David Park",
+        sourceLocator: "License Agreement §4, p. 6",
+        supportingExcerpt: "Licensor may adjust pricing upon renewal with only fifteen days notice, creating a time-bound review obligation before the price change takes effect.",
+      },
+    ],
+    completedBy: null,
+    completedAt: null,
+  },
+  {
+    id: "obl-003",
+    contractId: "ctr-007",
+    type: "expiration",
+    description: "Confirm the executed NDA record and preserve the five-year confidentiality survival obligation when the agreement term closes.",
+    triggerAt: "2026-06-08T00:00:00Z",
+    dueAt: "2026-06-08T00:00:00Z",
+    noticePeriodDays: null,
+    status: "completed",
+    owner: "Sarah Chen",
+    evidenceAnchors: [
+      {
+        label: "Executed NDA term and survival",
+        source: "ctr-007 §6 Survival",
+        referenceType: "contract-section",
+        verifiedAt: "2026-06-08T10:00:00Z",
+        verificationMethod: "contract-text-match",
+        verifiedBy: "Sarah Chen",
+        sourceLocator: "FinServe NDA §6, p. 2",
+        supportingExcerpt: "Confidentiality obligations survive termination for five years, so the expiration record must retain the executed survival term rather than treating the NDA as fully closed.",
+      },
+    ],
+    completedBy: "Sarah Chen",
+    completedAt: "2026-06-08T10:20:00Z",
+  },
+  {
+    id: "obl-004",
+    contractId: "ctr-002",
+    type: "expiration",
+    description: "Open a renewal and commercial review before the SaaS agreement's current term ends, including data-processing and payment risk.",
+    triggerAt: "2027-06-02T00:00:00Z",
+    dueAt: "2027-06-02T00:00:00Z",
+    noticePeriodDays: null,
+    status: "open",
+    owner: "Maya Gupta",
+    evidenceAnchors: [
+      {
+        label: "SaaS agreement term",
+        source: "ctr-002 §2 Term",
+        referenceType: "contract-section",
+        verifiedAt: "2026-06-10T12:30:00Z",
+        verificationMethod: "contract-text-match",
+        verifiedBy: "Maya Gupta",
+        sourceLocator: "MSA §2, p. 3",
+        supportingExcerpt: "The SaaS agreement's current term and termination mechanics should trigger a documented commercial review before expiration, rather than relying on an unowned calendar reminder.",
+      },
+    ],
+    completedBy: null,
+    completedAt: null,
   },
 ];
 

@@ -3,6 +3,7 @@ import {
   heroMetrics,
   contracts,
   reviewQueue,
+  contractObligations,
   clauses,
   riskAssessment,
   complianceChecks,
@@ -47,6 +48,13 @@ const workProductStatusVariant = (status: string): "success" | "warning" | "high
   if (status === "work-product-asserted") return "success";
   if (status === "potentially-discoverable") return "warning";
   return "high";
+};
+
+const obligationStatusVariant = (status: string): "success" | "warning" | "high" | "neutral" => {
+  if (status === "completed") return "success";
+  if (status === "overdue") return "high";
+  if (status === "due-soon") return "warning";
+  return "neutral";
 };
 
 const legalAuthorityStatus = (check: (typeof complianceChecks)[number]) =>
@@ -170,6 +178,66 @@ export default function DashboardPage() {
                     </td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </section>
+
+      {/* ─── Critical Dates and Contract Obligations ─────────────────────────────── */}
+      <section>
+        <h2 className="mb-1 text-2xl font-bold tracking-tight text-ink">Critical Dates &amp; Obligations</h2>
+        <p className="mb-5 text-sm text-gray-500">
+          Contract deadlines with notice windows, accountable owners, and source evidence
+        </p>
+        <Card className="overflow-hidden !p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <tr>
+                  <th className="px-5 py-3">Obligation</th>
+                  <th className="px-5 py-3">Contract</th>
+                  <th className="px-5 py-3">Deadline</th>
+                  <th className="px-5 py-3">Notice window</th>
+                  <th className="px-5 py-3">Owner</th>
+                  <th className="px-5 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {contractObligations.map((obligation) => {
+                  const contract = contracts.find((item) => item.id === obligation.contractId);
+                  return (
+                    <tr key={obligation.id} className="transition-colors hover:bg-gray-50">
+                      <td className="px-5 py-3.5">
+                        <div className="font-medium capitalize text-ink">
+                          {obligation.type.replaceAll("-", " ")}
+                        </div>
+                        <p className="mt-1 max-w-md text-xs text-gray-500">{obligation.description}</p>
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-gray-600">
+                        {contract?.title ?? obligation.contractId}
+                      </td>
+                      <td className="px-5 py-3.5 whitespace-nowrap text-xs font-medium text-gray-700">
+                        {new Date(obligation.dueAt).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </td>
+                      <td className="px-5 py-3.5 whitespace-nowrap text-xs text-gray-600">
+                        {obligation.noticePeriodDays
+                          ? `${obligation.noticePeriodDays} days before trigger`
+                          : "No notice window"}
+                      </td>
+                      <td className="px-5 py-3.5 whitespace-nowrap text-xs text-gray-600">{obligation.owner}</td>
+                      <td className="px-5 py-3.5">
+                        <Badge variant={obligationStatusVariant(obligation.status)}>
+                          {obligation.status.replaceAll("-", " ")}
+                        </Badge>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
